@@ -296,7 +296,7 @@ export function registerAugmentTests(quench) {
           assert.strictEqual(actor.psionics.powerPoints.available, 18);
         });
 
-        it("a use cancelled after our configure check keeps focus and PP (regression)", async function () {
+        it("a use cancelled after our prepared check keeps focus and PP (regression)", async function () {
           this.timeout(20000);
           const actor = await psionActor();
           const item = await energyRay(actor, { requiresFocus: true });
@@ -304,7 +304,7 @@ export function registerAugmentTests(quench) {
           // Registered after the module's listener, so it runs after the focus check
           /** @type {any} */
           let vetoed;
-          const vetoId = Hooks.on(/** @type {any} */ ("pf1.action.configure"), (/** @type {any} */ actionUse) => {
+          const vetoId = Hooks.on(/** @type {any} */ ("pf1.action.prepared"), (/** @type {any} */ actionUse) => {
             if (actionUse.item !== item || !getUseState(actionUse)?.configured) return;
             vetoed = actionUse;
             return false;
@@ -314,7 +314,7 @@ export function registerAugmentTests(quench) {
             result = await useWithCount(item, 1);
           }
           finally {
-            Hooks.off(/** @type {any} */ ("pf1.action.configure"), vetoId);
+            Hooks.off(/** @type {any} */ ("pf1.action.prepared"), vetoId);
           }
           assert.isTrue(result === undefined, "the use is cancelled");
           assert.isTrue(vetoed !== undefined, "the veto listener ran");

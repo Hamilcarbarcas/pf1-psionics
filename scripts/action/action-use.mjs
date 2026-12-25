@@ -10,13 +10,13 @@ import { getAugments, augmentTotals, clampAugmentCount } from "./augments.mjs";
  * PF1's "insufficient charges" refusal with a power point one (see `registerActionUseHooks`).
  *
  * @typedef {object} UseState Per-use state, `actionUse.shared["pf1-psionics"]`
- * @property {boolean} initialized Set at `pf1.action.init`; marks the post-dialog configure call
- * @property {boolean} configured The post-dialog configure call has run
+ * @property {boolean} initialized Set at `pf1.action.init`
+ * @property {boolean} configured The post-dialog `pf1.action.prepared` call has run
  * @property {number} chargeCostBonusBase `rollData.chargeCostBonus` at init, for the PP offset
  * @property {number} ppOffset PP offset chosen in the dialog
  * @property {number} clBase `rollData.cl` at init, for the manifester level offset
  * @property {number} slBase `rollData.sl` at init, for the power level offset
- * @property {boolean} focusRequired A used augment requires focus (checked at configure)
+ * @property {boolean} focusRequired A used augment requires focus (checked at `pf1.action.prepared`)
  * @property {Promise<boolean> | null} focusExpended Pending focus update, once focus is expended
  */
 
@@ -143,10 +143,10 @@ export function onActionInit(actionUse) {
 }
 
 /**
- * `pf1.action.configure`. PF1 fires this hook twice per use: first from the ActionUse
- * constructor (`_configure()`, before `pf1.action.init`, roll data and the dialog), then as a
- * vetoable `Hooks.call` late in `process()`, after conditionals and the charge cost. Only the
- * second call has the init mark; the first is ignored. `configured` guards against a repeat.
+ * `pf1.action.prepared`: PF1's vetoable `Hooks.call` late in `process()`, after the dialog,
+ * conditionals and the charge cost. PF1 12.0 fired this moment as a second `pf1.action.configure`;
+ * from 12.1 `configure` only fires from the ActionUse constructor, before the roll data exists.
+ * `configured` guards against a repeat.
  *
  * Refuses the use when the PP cost exceeds the manifester level, or a used augment requires
  * focus the actor does not have. Otherwise adds the used augments' notes. Focus itself is
@@ -154,7 +154,7 @@ export function onActionInit(actionUse) {
  * @param {any} actionUse
  * @returns {boolean | void} false to refuse the use
  */
-export function onActionConfigure(actionUse) {
+export function onActionPrepared(actionUse) {
   const state = getUseState(actionUse);
   if (!state?.initialized || state.configured) return;
   state.configured = true;
@@ -287,14 +287,14 @@ export function checkPowerPoints(actionUse) {
  *
  * libWrapper justification: PF1 refuses a use that costs more charges than the item has inside
  * `ActionUse#checkAttackRequirements`, with a generic "insufficient charges" warning and no hook
- * before it (`pf1.action.configure` runs after). For powers the charges are the actor's power
+ * before it (`pf1.action.prepared` runs after). For powers the charges are the actor's power
  * points, so the wrapper runs `checkPowerPoints` first and returns its error without calling PF1's
  * check, which would warn a second time. MIXED, not WRAPPER, for that reason only: every other
  * item, and an affordable power, goes through PF1's check unchanged.
  */
 export function registerActionUseHooks() {
   Hooks.on(/** @type {any} */ ("pf1.action.init"), onActionInit);
-  Hooks.on(/** @type {any} */ ("pf1.action.configure"), onActionConfigure);
+  Hooks.on(/** @type {any} */ ("pf1.action.prepared"), onActionPrepared);
   Hooks.on(/** @type {any} */ ("pf1.action.message.configure"), onActionMessageConfigureAugments);
   Hooks.on(/** @type {any} */ ("pf1.action.message.configure"), onActionMessageConfigureCost);
   Hooks.on(/** @type {any} */ ("pf1.action.finished"), onActionFinished);

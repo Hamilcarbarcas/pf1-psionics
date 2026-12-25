@@ -8,7 +8,7 @@ FoundryVTT module that adds Dreamscarred Press' Psionics to the Pathfinder 1e sy
 
 **Module ID**: `pf1-psionics`
 **Version**: `1.0.0` (`module.json` is authoritative; `package.json` version is npm-only)
-**Compatibility**: Foundry 14.370+ (verified 14), PF1 system 12.0+ (verified 12.0)
+**Compatibility**: Foundry 14.370+ (verified 14), PF1 system 12.1+ (verified 12.1)
 **Required dependency**: `lib-wrapper`
 
 1.0 is a rewrite for PF1 v12. There is no migration from 0.x and no migration system.
@@ -100,5 +100,5 @@ Double quotes, semicolons, ES modules (`.mjs`), unused variables prefixed `_`, J
 
 - The PF1 config must be extended in `init`, not `ready`.
 - Flag deletion syntax: `"flags.pf1-psionics.-=name": null`.
-- `pf1.action.configure` fires twice per use; act only after the item is marked at `pf1.action.init`.
+- `pf1.action.configure` fires before the roll data and dialog; check and veto a use at `pf1.action.prepared` (PF1 12.1+).
 - Once the GM picks a psionic skill preset, disabling the module breaks PF1 skill loading until the GM switches preset (PF1 does not skip a missing pack). The Quench test world uses Core Skills + Psionics.

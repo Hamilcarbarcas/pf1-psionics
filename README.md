@@ -6,7 +6,7 @@ Dreamscarred Press' Psionics for the Pathfinder 1e system on FoundryVTT.
 ## Requirements
 
 * Foundry VTT 14.370 or newer
-* Pathfinder 1e system (PF1) 12.0 or newer
+* Pathfinder 1e system (PF1) 12.1 or newer
 * [lib-wrapper](https://foundryvtt.com/packages/lib-wrapper)
 
 **1.0 is a fresh start.** It is a rewrite for PF1 v12 and does not migrate data from 0.x. In an

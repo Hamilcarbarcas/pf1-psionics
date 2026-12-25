@@ -28,7 +28,7 @@ system:
       operator: add
       priority: 0
       target: nac
-      type: untyped
+      type: base
     OakBdyS1:
       _id: OakBdyS1
       formula: '4'
