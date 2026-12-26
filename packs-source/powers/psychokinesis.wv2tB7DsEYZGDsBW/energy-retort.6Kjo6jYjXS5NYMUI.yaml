@@ -22,6 +22,15 @@ system:
         unchained:
           cost: 2
           type: action
+      conditionals:
+        Ix5jK1mN7rO4sT9u:
+          _id: Ix5jK1mN7rO4sT9u
+          modifiers:
+            G3AFK0wOsWrcohCg:
+              _id: G3AFK0wOsWrcohCg
+              formula: 1 * @augments.duration
+              target: charges
+          name: Duration
       damage:
         parts:
           - formula: 4d6
@@ -34,13 +43,23 @@ system:
       duration:
         units: minute
         value: '@cl'
+      flags:
+        pf1-psionics:
+          augments:
+            Ix5jK1mN7rO4sT9u:
+              cost: 1
+              effectNotes: []
+              footerNotes:
+                - +[[@augments.duration]] minute(s) duration
+              maxUses: null
+              requiresFocus: false
       img: icons/magic/lightning/orb-ball-blue.webp
       name: Electricity
       notes:
         effect:
           - +2 vs power resistance
         footer:
-          - '@Apply[Energy Retort;level=@cl;dFlags.augmentBonus=0]'
+          - '@Apply[Energy Retort;level=@cl;dFlags.augmentBonus=@augments.duration]'
       powerAttack:
         critMultiplier: 1
         damageBonus: 2
@@ -68,6 +87,15 @@ system:
         unchained:
           cost: 2
           type: action
+      conditionals:
+        Ix5jK1mN7rO4sT9u:
+          _id: Ix5jK1mN7rO4sT9u
+          modifiers:
+            G3AFK0wOsWrcohCg:
+              _id: G3AFK0wOsWrcohCg
+              formula: 1 * @augments.duration
+              target: charges
+          name: Duration
       damage:
         parts:
           - formula: 4d6+4
@@ -77,11 +105,21 @@ system:
       duration:
         units: minute
         value: '@cl'
+      flags:
+        pf1-psionics:
+          augments:
+            Ix5jK1mN7rO4sT9u:
+              cost: 1
+              effectNotes: []
+              footerNotes:
+                - +[[@augments.duration]] minute(s) duration
+              maxUses: null
+              requiresFocus: false
       img: icons/magic/fire/projectile-fireball-orange-yellow.webp
       name: Fire
       notes:
         footer:
-          - '@Apply[Energy Retort;level=@cl;dFlags.augmentBonus=0]'
+          - '@Apply[Energy Retort;level=@cl;dFlags.augmentBonus=@augments.duration]'
       powerAttack:
         critMultiplier: 1
         damageBonus: 2
@@ -108,6 +146,15 @@ system:
         unchained:
           cost: 2
           type: action
+      conditionals:
+        Ix5jK1mN7rO4sT9u:
+          _id: Ix5jK1mN7rO4sT9u
+          modifiers:
+            G3AFK0wOsWrcohCg:
+              _id: G3AFK0wOsWrcohCg
+              formula: 1 * @augments.duration
+              target: charges
+          name: Duration
       damage:
         parts:
           - formula: 4d6-4
@@ -119,13 +166,23 @@ system:
       duration:
         units: minute
         value: '@cl'
+      flags:
+        pf1-psionics:
+          augments:
+            Ix5jK1mN7rO4sT9u:
+              cost: 1
+              effectNotes: []
+              footerNotes:
+                - +[[@augments.duration]] minute(s) duration
+              maxUses: null
+              requiresFocus: false
       img: icons/magic/sonic/explosion-shock-wave-teal.webp
       name: Sonic
       notes:
         effect:
           - Ignores hardness
         footer:
-          - '@Apply[Energy Retort;level=@cl;dFlags.augmentBonus=0]'
+          - '@Apply[Energy Retort;level=@cl;dFlags.augmentBonus=@augments.duration]'
       powerAttack:
         critMultiplier: 1
         damageBonus: 2

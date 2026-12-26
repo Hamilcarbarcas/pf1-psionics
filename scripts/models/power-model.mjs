@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../const.mjs";
 import { DISCIPLINE_TO_SCHOOL } from "../data/disciplines.mjs";
+import { learnedLevel } from "../data/learned-level.mjs";
 import { classLabel } from "../data/class-labels.mjs";
 
 /** @type {any} */
@@ -236,6 +237,20 @@ export function definePowerModel() {
       return super.migrateData(source, ...args);
     }
 
+
+    /**
+     * Give a dropped power the level its manifester's class learns it at. PF1's actor sheet calls
+     * this on every item it is about to create, after the drop has been linked to a manifester.
+     * Same as `SpellModel._adjustNewItem`. Never called when dropping replaces an existing power.
+     * @param {any} item Temporary item, with the actor as its parent
+     * @param {any} itemData
+     */
+    static _adjustNewItem(item, itemData) {
+      const level = learnedLevel(item.system.learnedAt?.class, item.system.getManifester()?.class);
+      if (level === null || level === item.system.level) return;
+      item.updateSource({ system: { level } });
+      foundry.utils.setProperty(itemData, "system.level", level);
+    }
 
     // GETTERS
 

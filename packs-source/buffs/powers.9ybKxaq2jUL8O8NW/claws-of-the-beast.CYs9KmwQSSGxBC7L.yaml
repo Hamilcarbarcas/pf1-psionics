@@ -49,6 +49,10 @@ system:
       <p>@UUID[Compendium.pf1-psionics.powers.Item.oFJ6AaeE1UB4anxZ]{Claws of
       the Beast}</p><p>2x [[sizeRoll(1, 4, @size+@item.dFlags.augmentBonus)]]
       claws</p>
+  duration:
+    end: turnStart
+    units: hour
+    value: '@item.level'
   flags:
     dictionary:
       augmentBonus: '0'

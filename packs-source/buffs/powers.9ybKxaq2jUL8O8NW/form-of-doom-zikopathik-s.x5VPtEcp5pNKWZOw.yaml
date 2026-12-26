@@ -21,7 +21,7 @@ system:
       operator: add
       priority: 0
       target: nac
-      type: enh
+      type: base
     FoDmSpd1:
       _id: FoDmSpd1
       formula: '10'

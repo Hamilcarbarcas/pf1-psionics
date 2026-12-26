@@ -23,7 +23,7 @@ system:
   duration:
     end: turnStart
     units: round
-    value: '1'
+    value: '@item.level'
   flags:
     dictionary: {}
   hideFromToken: false

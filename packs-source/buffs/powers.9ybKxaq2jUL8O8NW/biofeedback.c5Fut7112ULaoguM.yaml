@@ -15,6 +15,10 @@ system:
     value: >-
       <p>@UUID[Compendium.pf1-psionics.powers.Item.2bx0llDpiQ66ShPZ]{Biofeedback}</p><p>DR
       [[2 + @item.dFlags.augmentBonus]]/-</p>
+  duration:
+    end: turnStart
+    units: minute
+    value: '@item.level'
   flags:
     dictionary:
       augmentBonus: 0

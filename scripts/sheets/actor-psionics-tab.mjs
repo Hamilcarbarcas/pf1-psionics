@@ -11,7 +11,8 @@ import { maxPowerLevel } from "../models/power-points.mjs";
  * - Unlinked powers: powers whose `system.manifester` matches no manifester (deleted or renamed
  *   manifester, dropped on an actor without manifesters) are listed in their own section.
  * - Combat tab: `showInCombat` powers in the `combat.power` sheet section (config.mjs).
- * - Drops: a dropped power is linked to the manifester sub-tab being viewed.
+ * - Drops: a dropped power is linked to the manifester sub-tab being viewed, and gets the level that
+ *   manifester's class learns it at (`PowerModel._adjustNewItem`).
  *
  * Extension mechanism: libWrapper `WRAPPER`s on `BaseCharacterSheetPF.prototype` (see
  * `registerSheetWrappers` for the justification). Each wrapper only acts on sheets whose class has
@@ -136,13 +137,23 @@ function prepareLevelSections(manifester, powers) {
 }
 
 /**
- * Power point cost shown in the power row.
+ * Power point cost shown in the power row. Actions can have their own cost; when they differ, each
+ * is listed once, lowest first ("1/5/11").
  * @param {any} power Prepared power render data
  */
 function addPowerRowData(power) {
   const system = power.document.system;
   power.atWill = system.atWill;
-  power.ppCost = system.atWill ? 0 : system.getDefaultChargeCost();
+  if (system.atWill) {
+    power.ppCost = 0;
+    return;
+  }
+  const base = system.getDefaultChargeCost();
+  const costs = [...(power.document.actions ?? [])].map((action) => (
+    action.uses?.cost ? action.getChargeCostSync()?.total ?? 0 : base
+  ));
+  if (!costs.length) costs.push(base);
+  power.ppCost = [...new Set(costs)].sort((a, b) => a - b).join("/");
 }
 
 /**
@@ -278,9 +289,10 @@ function wrapSheetMethod(method, fn) {
  * libWrapper justification: PF1 v12 AppV2 actor sheets expose no hook for adding a primary tab, a
  * tab group, a template part or a drop target. Tabs come only from `_getTabsConfig`, parts from
  * `_configureRenderParts`/`_preparePartContext`, drop linking from `_alterDropItemData` and
- * `_getExistingEquivalentItem`, and section membership from `_applySectionFilter`. Assigning
+ * `_getExistingEquivalentItem`, what a replaced item keeps from `_adjustReplacementItem`, and
+ * section membership from `_applySectionFilter`. Assigning
  * methods onto PF1's sheet prototypes would silently break (or be broken by) other modules that
- * libWrap the same methods; libWrapper chains with them. All six are WRAPPERs on the shared base
+ * libWrap the same methods; libWrapper chains with them. All seven are WRAPPERs on the shared base
  * class, so character and NPC sheets (and subclasses with the part) are covered.
  */
 function registerSheetWrappers() {
@@ -340,6 +352,15 @@ function registerSheetWrappers() {
         && pf1.utils.internal.uniformUuid(i._stats.compendiumSource) === originUuid,
     );
     return matches.length === 1 ? matches[0] : null;
+  });
+
+  // Replacing a power keeps its own level offsets. PF1 copies the spell fields (`clOffset`,
+  // `slOffset`), which powers do not have.
+  wrapSheetMethod("_adjustReplacementItem", function (wrapped, itemData, existing) {
+    wrapped(itemData, existing);
+    if (existing.type !== POWER_TYPE) return;
+    const { cl, sl } = existing.system.modifiers;
+    itemData.system.modifiers = { cl, sl };
   });
 
   // The module's combat power section only takes powers flagged `showInCombat`. Not gated on the

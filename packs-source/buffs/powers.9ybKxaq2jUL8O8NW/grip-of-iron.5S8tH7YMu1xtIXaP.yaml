@@ -17,7 +17,7 @@ system:
       + @item.dFlags.augmentBonus]] enhancement bonus to CMB when grappling</p>
   duration:
     end: turnStart
-    units: minute
+    units: round
     value: '@item.level'
   flags:
     dictionary:

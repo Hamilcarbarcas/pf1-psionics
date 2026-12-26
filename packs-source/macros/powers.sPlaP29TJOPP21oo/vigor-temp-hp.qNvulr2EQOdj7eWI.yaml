@@ -4,23 +4,36 @@ _stats:
   coreVersion: '14.371'
 author: N8Qq94zyfscJUwL4
 command: |-
-  // Vigor - Apply/Remove temporary HP via pf1-temp-hp-manager on buff toggle
+  // Vigor: temporary hit points while the buff is on.
   // Script call on a buff, category "toggle": `state` is the new on/off state.
+  // Temporary hit points from different sources do not stack: the higher amount counts.
 
-  // Calculate temp HP: 5 base + 5 per augment point
   const augmentBonus = Number(item.getItemDictionaryFlag("augmentBonus")) || 0;
   const tempHp = 5 + 5 * augmentBonus;
-  const source = "Vigor";
 
-  const hasTempHpManager = game.modules.get("pf1-temp-hp-manager")?.active;
+  // pf1-defense-manager keeps temporary hit points per source and removes them with the buff
+  const defenseManager = game.modules.get("pf1-defense-manager")?.active && game.defenseManager?.tempHp;
+  if (defenseManager) {
+    if (state) await defenseManager.add(actor, { amount: tempHp, source: "Vigor", item });
+    return;
+  }
 
+  if (game.modules.get("pf1-temp-hp-manager")?.active) {
+    if (state) game.tempHpManager.overrideSource(actor, tempHp, "Vigor");
+    else game.tempHpManager.removeSource(actor, "Vigor");
+    return;
+  }
+
+  // Neither module: remember on the buff how many points it added, and take back what is left of them
+  const { rules } = game.settings.get("pf1", "healthConfig").getActorConfig(actor);
+  const current = actor.system.attributes[rules.useWoundsAndVigor ? "vigor" : "hp"].temp || 0;
   if (state) {
-    // Buff toggled ON - apply temp HP
-    if (hasTempHpManager) game.tempHpManager.overrideSource(actor, tempHp, source);
-    else await actor.addTempHP(tempHp);
-  } else if (hasTempHpManager) {
-    // Buff toggled OFF - remove temp HP
-    game.tempHpManager.removeSource(actor, source);
+    const granted = Math.max(0, tempHp - current);
+    await item.setFlag("pf1-psionics", "tempHpGranted", granted);
+    if (granted) await actor.addTempHP(granted);
+  } else {
+    const left = Math.min(current, item.getFlag("pf1-psionics", "tempHpGranted") ?? 0);
+    if (left) await actor.addTempHP(-left);
   }
 folder: sPlaP29TJOPP21oo
 img: icons/magic/defensive/barrier-shield-dome-blue-purple.webp

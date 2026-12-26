@@ -12,7 +12,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
  * An actor's power point pool. Temporary points are spent first;
- * current is clamped to [0, maximum].
+ * current is clamped to [0, maximum], but may already be above it (see `onPreUpdateActor`).
  *
  * Reads go through `actor.getFlag`/`actor.system`, so an instance never goes stale.
  * Obtain via `actor.psionics.powerPoints`.
@@ -73,10 +73,12 @@ export class PowerPoints {
 
   /**
    * Add (or with a negative amount remove) current points, clamped to [0, maximum].
+   * A pool already above its maximum gains nothing, and is not cut down to it.
    * @param {number} amount
    */
   async add(amount) {
-    await this.setCurrent(this.current + amount);
+    const current = clamp(this.current + amount, 0, Math.max(this.maximum, this.current));
+    await this.actor.update({ [`flags.${MODULE_ID}.powerPoints.current`]: current });
   }
 
   /** @param {number} value */

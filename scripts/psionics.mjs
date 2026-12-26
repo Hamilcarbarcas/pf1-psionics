@@ -7,6 +7,7 @@ import { registerPowerSheet } from "./sheets/power-sheet.mjs";
 import { registerActorPsionicsTab } from "./sheets/actor-psionics-tab.mjs";
 import { registerActorPsionics } from "./actor/psionics-actor.mjs";
 import { registerActionUseHooks } from "./action/action-use.mjs";
+import { registerCardNotes } from "./action/card-notes.mjs";
 import { registerActionDialogHooks, preloadActionDialogTemplates } from "./action/action-dialog.mjs";
 import { registerActionSheetHooks, preloadActionSheetTemplates } from "./action/action-sheet.mjs";
 import { registerPsionicBrowser } from "./browser/psionic-browser.mjs";
@@ -34,6 +35,7 @@ Hooks.once("init", () => {
   Hooks.on(/** @type {any} */ ("pf1.action.message.configure"), onActionMessageConfigure);
   Hooks.on(/** @type {any} */ ("getChatMessageContextOptions"), onChatMessageContextOptions);
   registerActionUseHooks();
+  registerCardNotes();
   registerActionDialogHooks();
   registerActionSheetHooks();
   registerEnrichers();

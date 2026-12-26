@@ -14,7 +14,7 @@ system:
       operator: add
       priority: 0
       target: aac
-      type: untyped
+      type: base
   description:
     value: >-
       <p>@UUID[Compendium.pf1-psionics.powers.Item.AkIkCPxAhCDACwb6]</p><p>+[[4

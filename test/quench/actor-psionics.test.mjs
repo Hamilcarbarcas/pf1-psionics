@@ -78,6 +78,9 @@ export function registerActorPsionicsTests(quench) {
           const max = actor.psionics.powerPoints.maximum;
           await actor.psionics.powerPoints.add(max + 50);
           assert.strictEqual(actor.psionics.powerPoints.current, max);
+          await actor.update({ [`flags.${MODULE_ID}.powerPoints.current`]: max + 5 });
+          await actor.psionics.powerPoints.add(2);
+          assert.strictEqual(actor.psionics.powerPoints.current, max + 5);
           await actor.psionics.powerPoints.setCurrent(-5);
           assert.strictEqual(actor.psionics.powerPoints.current, 0);
           await actor.psionics.powerPoints.addTemporary(4);

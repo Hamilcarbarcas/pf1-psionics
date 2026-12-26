@@ -519,6 +519,23 @@ export function registerActorTabTests(quench) {
           });
         });
 
+        it("a dropped power gets the level the manifester's class learns it at", async () => {
+          const actor = await psionActor();
+          const data = powerData("Leveled Drop", { manifester: "", level: 3, learnedAt: { class: { dread: 3, psion: 7 } } });
+          const source = /** @type {any} */ (await Item.create(/** @type {any} */ (data)));
+          try {
+            await withSheet(actor, async (sheet) => {
+              await clickTab(sheet, "primary", "psionics");
+              await drop(sheet, source);
+              const created = await waitFor(() => actor.itemTypes[POWER_TYPE].find((i) => i.name === "Leveled Drop"));
+              assert.strictEqual(created.system.level, 7);
+            });
+          }
+          finally {
+            await source.delete();
+          }
+        });
+
         it("a drop with a stale remembered sub-tab links to a valid manifester", async () => {
           const actor = await psionActor({ wilder: true });
           const source = /** @type {any} */ (await Item.create(/** @type {any} */ (powerData("Stale Drop", { manifester: "" }))));
